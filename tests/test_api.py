@@ -120,7 +120,3 @@ def test_list_filters_and_actions():
     assert item["id"] in [row["id"] for row in response.json()["items"]]
     allowed = client.get(f"{URL}/{item['id']}/actions", headers=headers("host"))
     assert allowed.json() == {"actions": ["submit", "cancel"]}
-
-
-def test_demo():
-    assert False
