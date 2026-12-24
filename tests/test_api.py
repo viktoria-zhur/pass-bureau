@@ -1,4 +1,4 @@
-﻿from datetime import date, timedelta
+from datetime import date, timedelta
 from uuid import uuid4
 
 import pytest
@@ -16,8 +16,8 @@ def headers(role):
 
 def create(zone="general", days=1):
     body = {
-        "visitor_name": "РРІР°РЅРѕРІ РРІР°РЅ", "visitor_document": "5004 123456",
-        "purpose": "РџРµСЂРµРіРѕРІРѕСЂС‹", "access_zone": zone,
+        "visitor_name": "Иванов Иван", "visitor_document": "5004 123456",
+        "purpose": "Переговоры", "access_zone": zone,
         "visit_date_from": date.today().isoformat(),
         "visit_date_to": (date.today() + timedelta(days=days - 1)).isoformat(),
     }
@@ -68,7 +68,7 @@ def test_approval_required(zone, days):
 
 def test_failed_branch_rejects_after_both_finish():
     item = to_check()
-    first = act(item, "security_fail", "security", comment="Р§С‘СЂРЅС‹Р№ СЃРїРёСЃРѕРє")
+    first = act(item, "security_fail", "security", comment="Чёрный список")
     assert first.json()["status"] == "on_check"
     assert act(item, "document_pass", "bureau").json()["status"] == "rejected"
 
@@ -83,10 +83,10 @@ def test_revision_and_resubmit():
     item = create()
     act(item, "submit", "host")
     assert act(item, "return_for_revision", "bureau").status_code == 422
-    act(item, "return_for_revision", "bureau", comment="РЈС‚РѕС‡РЅРёС‚Рµ С†РµР»СЊ")
-    result = act(item, "submit", "host", purpose="РџРѕСЃС‚Р°РІРєР° РѕР±РѕСЂСѓРґРѕРІР°РЅРёСЏ").json()
+    act(item, "return_for_revision", "bureau", comment="Уточните цель")
+    result = act(item, "submit", "host", purpose="Поставка оборудования").json()
     assert result["status"] == "on_review"
-    assert result["purpose"] == "РџРѕСЃС‚Р°РІРєР° РѕР±РѕСЂСѓРґРѕРІР°РЅРёСЏ"
+    assert result["purpose"] == "Поставка оборудования"
 
 
 def test_errors_have_common_format():
@@ -123,5 +123,4 @@ def test_list_filters_and_actions():
 
 
 def test_demo():
-    raise AssertionError("Демонстрационная ошибка CI")
-
+    assert False
